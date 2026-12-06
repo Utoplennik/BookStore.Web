@@ -1,0 +1,12 @@
+@model Publisher
+@{
+    ViewData["Title"] = "Usuń wydawcę";
+}
+
+<h2>Usuń wydawcę</h2>
+<p>Czy na pewno chcesz usunąć wydawcę <strong>@Model.PublisherName</strong>?</p>
+<form asp-action="Delete">
+    <input type="hidden" asp-for="PublisherId" />
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

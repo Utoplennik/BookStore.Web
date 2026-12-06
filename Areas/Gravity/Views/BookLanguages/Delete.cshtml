@@ -1,0 +1,12 @@
+@model BookLanguage
+@{
+    ViewData["Title"] = "Usuń język";
+}
+
+<h2>Usuń język</h2>
+<p>Czy na pewno chcesz usunąć język <strong>@Model.LanguageName</strong> (@Model.LanguageCode)?</p>
+<form asp-action="Delete">
+    <input type="hidden" asp-for="LanguageId" />
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

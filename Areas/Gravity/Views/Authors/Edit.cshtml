@@ -1,0 +1,21 @@
+@model Author
+@{
+    ViewData["Title"] = "Edytuj autora";
+}
+
+<h2>Edytuj autora</h2>
+<form asp-action="Edit" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="AuthorId" />
+    <div class="mb-3">
+        <label asp-for="AuthorName" class="form-label"></label>
+        <input asp-for="AuthorName" class="form-control" />
+        <span asp-validation-for="AuthorName" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Zapisz</button>
+    <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

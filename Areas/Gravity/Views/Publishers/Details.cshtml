@@ -1,0 +1,17 @@
+@model Publisher
+@{
+    ViewData["Title"] = Model.PublisherName;
+}
+
+<h2>@Model.PublisherName</h2>
+<h4>Książki wydawcy (@Model.Books.Count)</h4>
+<ul>
+    @foreach (var book in Model.Books)
+    {
+        <li>
+            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.BookId">@book.Title</a>
+        </li>
+    }
+</ul>
+<a asp-action="Edit" asp-route-id="@Model.PublisherId" class="btn btn-primary">Edytuj</a>
+<a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>

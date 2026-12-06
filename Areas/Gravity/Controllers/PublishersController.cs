@@ -1,0 +1,132 @@
+using BookStore.Web.Gravity.Data;
+using BookStore.Web.Gravity.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace BookStore.Web.Areas.Gravity.Controllers;
+
+[Area("Gravity")]
+public class PublishersController : Controller
+{
+    private readonly GravityContext _context;
+
+    public PublishersController(GravityContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        return View(await _context.Publishers.AsNoTracking().OrderBy(p => p.PublisherName).Take(200).ToListAsync());
+    }
+
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var publisher = await _context.Publishers
+            .AsNoTracking()
+            .Include(p => p.Books)
+            .FirstOrDefaultAsync(m => m.PublisherId == id);
+        if (publisher is null)
+        {
+            return NotFound();
+        }
+
+        return View(publisher);
+    }
+
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("PublisherName")] Publisher publisher)
+    {
+        if (ModelState.IsValid)
+        {
+            _context.Add(publisher);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+        return View(publisher);
+    }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var publisher = await _context.Publishers.FindAsync(id);
+        if (publisher is null)
+        {
+            return NotFound();
+        }
+        return View(publisher);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, [Bind("PublisherId,PublisherName")] Publisher publisher)
+    {
+        if (id != publisher.PublisherId)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                _context.Update(publisher);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await _context.Publishers.AnyAsync(e => e.PublisherId == publisher.PublisherId))
+                {
+                    return NotFound();
+                }
+                throw;
+            }
+            return RedirectToAction(nameof(Index));
+        }
+        return View(publisher);
+    }
+
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var publisher = await _context.Publishers.AsNoTracking().FirstOrDefaultAsync(m => m.PublisherId == id);
+        if (publisher is null)
+        {
+            return NotFound();
+        }
+
+        return View(publisher);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var publisher = await _context.Publishers.FindAsync(id);
+        if (publisher is not null)
+        {
+            _context.Publishers.Remove(publisher);
+            await _context.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+}

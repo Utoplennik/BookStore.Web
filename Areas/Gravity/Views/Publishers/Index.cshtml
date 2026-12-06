@@ -1,0 +1,30 @@
+@model IEnumerable<Publisher>
+@{
+    ViewData["Title"] = "Wydawcy";
+}
+
+<h2>Wydawcy</h2>
+<p>
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj wydawcę</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.PublisherName)</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.PublisherName</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.PublisherId" class="btn btn-sm btn-outline-secondary">Szczegóły</a>
+                    <a asp-action="Edit" asp-route-id="@item.PublisherId" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                    <a asp-action="Delete" asp-route-id="@item.PublisherId" class="btn btn-sm btn-outline-danger">Usuń</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
