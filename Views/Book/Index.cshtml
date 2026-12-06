@@ -1,0 +1,29 @@
+@model List<Book>
+@{
+    ViewData["Title"] ??= "Książki";
+}
+
+@section Styles {
+    <style>
+        .books-table td { vertical-align: middle; }
+    </style>
+}
+
+<h2>@ViewData["Title"]</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">+ Dodaj książkę</a>
+<table class="table books-table">
+    <thead>
+        <tr>
+            <th>Tytuł</th>
+            <th>Autor</th>
+            <th>Rok</th>
+            <th>Cena</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model)
+        {
+            <partial name="_BookRow" model="b" />
+        }
+    </tbody>
+</table>

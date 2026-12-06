@@ -16,12 +16,6 @@ public class BookController : Controller
         return StatusCode(code);
     }
 
-    public IActionResult Details(int id)
-    {
-        ViewBag.Id = id;
-        return View();
-    }
-
     public IActionResult Echo([FromQuery] string name = "nieznajomy", [FromQuery] int count = 1)
     {
         return Content(string.Join("\n", Enumerable.Repeat($"Cześć, {name}!", Math.Clamp(count, 1, 20))));
@@ -48,5 +42,45 @@ public class BookController : Controller
             sb.AppendLine($"{h.Key}: {h.Value}");
         }
         return Content(sb.ToString(), "text/plain; charset=utf-8");
+    }
+
+    public IActionResult Index()
+    {
+        return View(BookStoreMemory.Books);
+    }
+
+    public IActionResult Details(int id)
+    {
+        var book = BookStoreMemory.Books.FirstOrDefault(b => b.Id == id);
+        return book is null ? NotFound() : View(book);
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View(new BookFormViewModel());
+    }
+
+    [HttpPost]
+    public IActionResult Create(BookFormViewModel vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(vm);
+        }
+
+        BookStoreMemory.Books.Add(new Book
+        {
+            Id = BookStoreMemory.Books.Count > 0 ? BookStoreMemory.Books.Max(b => b.Id) + 1 : 1,
+            Title = vm.Title,
+            Isbn = vm.Isbn,
+            PublicationDate = vm.PublicationDate,
+            NumPages = vm.NumPages,
+            Price = vm.Price,
+            Author = vm.Author
+        });
+
+        TempData["Success"] = $"Dodano książkę „{vm.Title}”.";
+        return RedirectToAction(nameof(Index));
     }
 }
