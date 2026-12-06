@@ -1,0 +1,19 @@
+| Adres | Kontroler.Akcja | Metoda HTTP |
+| --- | --- | --- |
+| `/` | `Home.Index` | GET |
+| `/Home/Index` | `Home.Index` | GET |
+| `/Home/Privacy` | `Home.Privacy` | GET |
+| `/Home/Routes` | `Home.Routes` | GET |
+| `/Home/Error` | `Home.Error` | GET |
+| `/docs/{*path}` | `Home.Docs` | GET |
+| `/Book` / `/Book/Index` | `Book.Index` | GET |
+| `/Book/Details/{id:int}` | `Book.Details` | GET |
+| `/Book/Create` | `Book.Create` | GET, POST |
+| `/books/year/{year:int:min(1450)}` | `Book.ByYear` | GET |
+| `/books/isbn/{isbn:regex(^\d{13}$)}` | `Book.ByIsbn` | GET |
+| `/Book/Hello` | `Book.Hello` | GET |
+| `/Book/Status` | `Book.Status` | GET |
+| `/Book/Echo` | `Book.Echo` | GET |
+| `/Book/Square/{id}` | `Book.Square` | GET |
+| `/Book/Import` | `Book.Import` | POST |
+| `/Book/Inspect` | `Book.Inspect` | GET |

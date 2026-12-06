@@ -49,10 +49,28 @@ public class BookController : Controller
         return View(BookStoreMemory.Books);
     }
 
+    [HttpGet("Book/Details/{id:int}")]
     public IActionResult Details(int id)
     {
         var book = BookStoreMemory.Books.FirstOrDefault(b => b.Id == id);
         return book is null ? NotFound() : View(book);
+    }
+
+    public IActionResult ByYear(int year)
+    {
+        var books = BookStoreMemory.Books
+            .Where(b => b.PublicationDate?.Year == year)
+            .ToList();
+        ViewData["Title"] = $"Książki z roku {year}";
+        return View("Index", books);
+    }
+
+    public IActionResult ByIsbn(string isbn)
+    {
+        var normalized = isbn.Replace("-", "").Replace(" ", "");
+        var book = BookStoreMemory.Books
+            .FirstOrDefault(b => b.Isbn.Replace("-", "").Replace(" ", "") == normalized);
+        return book is null ? NotFound() : RedirectToAction(nameof(Details), new { id = book.Id });
     }
 
     [HttpGet]
