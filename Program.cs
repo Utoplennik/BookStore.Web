@@ -13,6 +13,7 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddDbContext<GravityContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
 builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<PublisherReportRepository>();
 builder.Services.AddSingleton<RequestStats>();
 builder.Services.AddScoped<LogActionFilter>();
 

@@ -24,3 +24,13 @@
 | `/Admin` / `/Admin/Dashboard/Index` | `Dashboard.Index` | GET |
 | `/Admin/Authors/Index` | `Authors.Index` | GET |
 | `/Admin/Authors/Create` | `Authors.Create` | GET, POST |
+| `/Gravity` / `/Gravity/Books/Index` | `Books.Index` | GET |
+| `/Gravity/Books/Details/{id}` | `Books.Details` | GET |
+| `/Gravity/Books/Create` | `Books.Create` | GET, POST |
+| `/Gravity/Books/Edit/{id}` | `Books.Edit` | GET, POST |
+| `/Gravity/Books/Delete/{id}` | `Books.Delete` | GET, POST |
+| `/Gravity/Authors/{action}/{id?}` | `Authors.*` | GET, POST |
+| `/Gravity/Publishers/{action}/{id?}` | `Publishers.*` | GET, POST |
+| `/Gravity/BookLanguages/{action}/{id?}` | `BookLanguages.*` | GET, POST |
+| `/Gravity/Reports` | `Reports.Index` | GET |
+| `/Gravity/Reports/MergePublishers` | `Reports.MergePublishers` | POST |

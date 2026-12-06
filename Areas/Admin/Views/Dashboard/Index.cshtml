@@ -8,4 +8,20 @@
 <ul>
     <li><a asp-area="Admin" asp-controller="Authors" asp-action="Index">Lista autorów</a></li>
     <li><a asp-area="" asp-controller="Book" asp-action="Index">Lista książek</a></li>
+    <li><a asp-area="Gravity" asp-controller="Reports" asp-action="Index">Raport wydawców (ADO.NET)</a></li>
 </ul>
+
+<h4 class="mt-4">Scalanie wydawców (Gravity)</h4>
+<form asp-area="Admin" asp-controller="Dashboard" asp-action="MergePublishers" method="post" class="row g-2 align-items-end">
+    <div class="col-md-3">
+        <label for="fromId" class="form-label">ID do usunięcia (fromId)</label>
+        <input type="number" id="fromId" name="fromId" class="form-control" required />
+    </div>
+    <div class="col-md-3">
+        <label for="toId" class="form-label">ID docelowe (toId)</label>
+        <input type="number" id="toId" name="toId" class="form-control" required />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-warning">Scal wydawców</button>
+    </div>
+</form>
