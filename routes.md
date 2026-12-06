@@ -10,6 +10,8 @@
 | `/Book` / `/Book/Index` | `Book.Index` | GET |
 | `/Book/Details/{id:int}` | `Book.Details` | GET |
 | `/Book/Create` | `Book.Create` | GET, POST |
+| `/Book/Edit/{id}` | `Book.Edit` | GET, POST |
+| `/Book/Delete/{id}` | `Book.Delete` | GET, POST |
 | `/Book/Boom` | `Book.Boom` | GET |
 | `/books/year/{year:int:min(1450)}` | `Book.ByYear` | GET |
 | `/books/isbn/{isbn:regex(^\d{13}$)}` | `Book.ByIsbn` | GET |

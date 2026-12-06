@@ -118,4 +118,86 @@ public class BookController : Controller
         TempData["Success"] = $"Dodano książkę „{vm.Title}”.";
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var book = await _books.GetByIdAsync(id);
+        if (book is null)
+        {
+            return NotFound();
+        }
+
+        var vm = new BookFormViewModel
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Isbn = book.Isbn,
+            PublicationDate = book.PublicationDate,
+            NumPages = book.NumPages,
+            Price = book.Price,
+            Author = book.Author
+        };
+
+        return View(vm);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, BookFormViewModel vm)
+    {
+        if (id != vm.Id)
+        {
+            return BadRequest();
+        }
+
+        if (await _books.IsbnExistsAsync(vm.Isbn, id))
+        {
+            ModelState.AddModelError(nameof(vm.Isbn), "Książka z takim numerem ISBN już istnieje");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(vm);
+        }
+
+        var updated = await _books.UpdateAsync(new Book
+        {
+            Id = vm.Id,
+            Title = vm.Title,
+            Isbn = vm.Isbn,
+            PublicationDate = vm.PublicationDate,
+            NumPages = vm.NumPages,
+            Price = vm.Price,
+            Author = vm.Author
+        });
+
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] = $"Zaktualizowano książkę „{vm.Title}”.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var book = await _books.GetByIdAsync(id);
+        return book is null ? NotFound() : View(book);
+    }
+
+    [HttpPost]
+    [ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var deleted = await _books.DeleteAsync(id);
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] = "Usunięto książkę.";
+        return RedirectToAction(nameof(Index));
+    }
 }

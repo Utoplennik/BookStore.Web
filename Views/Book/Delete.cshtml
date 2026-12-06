@@ -1,0 +1,19 @@
+@model Book
+@{
+    ViewData["Title"] = "Usuń książkę";
+}
+
+<h2>Usuń książkę</h2>
+<p>Czy na pewno chcesz usunąć książkę <strong>@Model.Title</strong> (@Model.Author)?</p>
+
+<dl class="row">
+    <dt class="col-sm-2">ISBN</dt>
+    <dd class="col-sm-10">@Model.Isbn</dd>
+    <dt class="col-sm-2">Cena</dt>
+    <dd class="col-sm-10">@Model.Price.ToString("C")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button class="btn btn-danger">Usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>
