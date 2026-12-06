@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Text;
+using BookStore.Web.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace BookStore.Web.Controllers;
 
@@ -18,5 +20,33 @@ public class BookController : Controller
     {
         ViewBag.Id = id;
         return View();
+    }
+
+    public IActionResult Echo([FromQuery] string name = "nieznajomy", [FromQuery] int count = 1)
+    {
+        return Content(string.Join("\n", Enumerable.Repeat($"Cześć, {name}!", Math.Clamp(count, 1, 20))));
+    }
+
+    public IActionResult Square(int id)
+    {
+        return Content($"{id}^2 = {id * id}");
+    }
+
+    [HttpPost]
+    public IActionResult Import([FromBody] BookDto dto)
+    {
+        return Json(new { received = dto.Title, dto.Isbn, dto.Price });
+    }
+
+    public IActionResult Inspect()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"Method: {Request.Method}");
+        sb.AppendLine($"Path: {Request.Path}{Request.QueryString}");
+        foreach (var h in Request.Headers)
+        {
+            sb.AppendLine($"{h.Key}: {h.Value}");
+        }
+        return Content(sb.ToString(), "text/plain; charset=utf-8");
     }
 }
