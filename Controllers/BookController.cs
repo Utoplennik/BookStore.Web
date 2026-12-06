@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using BookStore.Web.Filters;
 using BookStore.Web.Models;
+using BookStore.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookStore.Web.Controllers;
@@ -8,6 +9,13 @@ namespace BookStore.Web.Controllers;
 [ServiceFilter(typeof(LogActionFilter))]
 public class BookController : Controller
 {
+    private readonly IBookService _books;
+
+    public BookController(IBookService books)
+    {
+        _books = books;
+    }
+
     public IActionResult Hello()
     {
         return Content("Witaj w BookStore!", "text/plain; charset=utf-8");
@@ -51,32 +59,30 @@ public class BookController : Controller
         return Content(sb.ToString(), "text/plain; charset=utf-8");
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index(int page = 1, int pageSize = 5, string? search = null)
     {
-        return View(BookStoreMemory.Books);
+        ViewBag.Search = search;
+        var result = await _books.GetPageAsync(page, pageSize, search);
+        return View(result);
     }
 
     [HttpGet("Book/Details/{id:int}")]
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        var book = BookStoreMemory.Books.FirstOrDefault(b => b.Id == id);
+        var book = await _books.GetByIdAsync(id);
         return book is null ? NotFound() : View(book);
     }
 
-    public IActionResult ByYear(int year)
+    public async Task<IActionResult> ByYear(int year)
     {
-        var books = BookStoreMemory.Books
-            .Where(b => b.PublicationDate?.Year == year)
-            .ToList();
+        var books = await _books.GetByYearAsync(year);
         ViewData["Title"] = $"Książki z roku {year}";
-        return View("Index", books);
+        return View("Index", new PagedResult<Book>(books, 1, Math.Max(1, books.Count), books.Count));
     }
 
-    public IActionResult ByIsbn(string isbn)
+    public async Task<IActionResult> ByIsbn(string isbn)
     {
-        var normalized = isbn.Replace("-", "").Replace(" ", "");
-        var book = BookStoreMemory.Books
-            .FirstOrDefault(b => b.Isbn.Replace("-", "").Replace(" ", "") == normalized);
+        var book = await _books.GetByIsbnAsync(isbn);
         return book is null ? NotFound() : RedirectToAction(nameof(Details), new { id = book.Id });
     }
 
@@ -87,16 +93,20 @@ public class BookController : Controller
     }
 
     [HttpPost]
-    public IActionResult Create(BookFormViewModel vm)
+    public async Task<IActionResult> Create(BookFormViewModel vm)
     {
+        if (await _books.IsbnExistsAsync(vm.Isbn))
+        {
+            ModelState.AddModelError(nameof(vm.Isbn), "Książka z takim numerem ISBN już istnieje");
+        }
+
         if (!ModelState.IsValid)
         {
             return View(vm);
         }
 
-        BookStoreMemory.Books.Add(new Book
+        await _books.AddAsync(new Book
         {
-            Id = BookStoreMemory.Books.Count > 0 ? BookStoreMemory.Books.Max(b => b.Id) + 1 : 1,
             Title = vm.Title,
             Isbn = vm.Isbn,
             PublicationDate = vm.PublicationDate,
