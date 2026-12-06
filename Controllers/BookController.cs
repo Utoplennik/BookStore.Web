@@ -54,4 +54,33 @@ public class BookController : Controller
         var book = BookStoreMemory.Books.FirstOrDefault(b => b.Id == id);
         return book is null ? NotFound() : View(book);
     }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View(new BookFormViewModel());
+    }
+
+    [HttpPost]
+    public IActionResult Create(BookFormViewModel vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(vm);
+        }
+
+        BookStoreMemory.Books.Add(new Book
+        {
+            Id = BookStoreMemory.Books.Count > 0 ? BookStoreMemory.Books.Max(b => b.Id) + 1 : 1,
+            Title = vm.Title,
+            Isbn = vm.Isbn,
+            PublicationDate = vm.PublicationDate,
+            NumPages = vm.NumPages,
+            Price = vm.Price,
+            Author = vm.Author
+        });
+
+        TempData["Success"] = $"Dodano książkę „{vm.Title}”.";
+        return RedirectToAction(nameof(Index));
+    }
 }
