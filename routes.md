@@ -17,3 +17,6 @@
 | `/Book/Square/{id}` | `Book.Square` | GET |
 | `/Book/Import` | `Book.Import` | POST |
 | `/Book/Inspect` | `Book.Inspect` | GET |
+| `/Admin` / `/Admin/Dashboard/Index` | `Dashboard.Index` | GET |
+| `/Admin/Authors/Index` | `Authors.Index` | GET |
+| `/Admin/Authors/Create` | `Authors.Create` | GET, POST |

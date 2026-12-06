@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Dodaj autora";
+}
+
+<h2>Dodaj autora</h2>
+<form asp-area="Admin" asp-controller="Authors" asp-action="Create" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label for="name" class="form-label">Imię i nazwisko</label>
+        <input id="name" name="name" class="form-control" />
+    </div>
+    <button class="btn btn-primary">Zapisz</button>
+    <a asp-area="Admin" asp-controller="Authors" asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

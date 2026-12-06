@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h2>Panel administratora</h2>
+<p>Zarządzanie sklepem BookStore.</p>
+<ul>
+    <li><a asp-area="Admin" asp-controller="Authors" asp-action="Index">Lista autorów</a></li>
+    <li><a asp-area="" asp-controller="Book" asp-action="Index">Lista książek</a></li>
+</ul>
