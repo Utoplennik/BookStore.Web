@@ -1,9 +1,11 @@
 ﻿using System.Text;
+using BookStore.Web.Filters;
 using BookStore.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookStore.Web.Controllers;
 
+[ServiceFilter(typeof(LogActionFilter))]
 public class BookController : Controller
 {
     public IActionResult Hello()
@@ -14,6 +16,11 @@ public class BookController : Controller
     public IActionResult Status(int code = 200)
     {
         return StatusCode(code);
+    }
+
+    public IActionResult Boom()
+    {
+        throw new InvalidOperationException("Celowy wyjątek");
     }
 
     public IActionResult Echo([FromQuery] string name = "nieznajomy", [FromQuery] int count = 1)

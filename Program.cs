@@ -1,8 +1,15 @@
+using BookStore.Web.Filters;
+using BookStore.Web.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o => o.Filters.Add<GlobalExceptionFilter>());
+builder.Services.AddSingleton<RequestStats>();
+builder.Services.AddScoped<LogActionFilter>();
 
 var app = builder.Build();
+
+app.UseMiddleware<RequestTimingMiddleware>();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -10,6 +17,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();

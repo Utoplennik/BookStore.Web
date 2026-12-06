@@ -56,6 +56,16 @@ public class HomeController : Controller
         return View(list);
     }
 
+    public IActionResult HttpStatus(int code)
+    {
+        Response.StatusCode = code;
+        return View(new ErrorViewModel
+        {
+            Code = code,
+            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+        });
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

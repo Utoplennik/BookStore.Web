@@ -5,10 +5,12 @@
 | `/Home/Privacy` | `Home.Privacy` | GET |
 | `/Home/Routes` | `Home.Routes` | GET |
 | `/Home/Error` | `Home.Error` | GET |
+| `/Home/HttpStatus` | `Home.HttpStatus` | GET |
 | `/docs/{*path}` | `Home.Docs` | GET |
 | `/Book` / `/Book/Index` | `Book.Index` | GET |
 | `/Book/Details/{id:int}` | `Book.Details` | GET |
 | `/Book/Create` | `Book.Create` | GET, POST |
+| `/Book/Boom` | `Book.Boom` | GET |
 | `/books/year/{year:int:min(1450)}` | `Book.ByYear` | GET |
 | `/books/isbn/{isbn:regex(^\d{13}$)}` | `Book.ByIsbn` | GET |
 | `/Book/Hello` | `Book.Hello` | GET |
