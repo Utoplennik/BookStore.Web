@@ -1,9 +1,13 @@
+using BookStore.Web.Data;
 using BookStore.Web.Filters;
 using BookStore.Web.Middleware;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(o => o.Filters.Add<GlobalExceptionFilter>());
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddSingleton<RequestStats>();
 builder.Services.AddScoped<LogActionFilter>();
 
