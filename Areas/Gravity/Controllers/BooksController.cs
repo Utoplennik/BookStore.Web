@@ -1,5 +1,6 @@
 using BookStore.Web.Gravity.Data;
 using BookStore.Web.Gravity.Models;
+using BookStore.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -16,12 +17,35 @@ public class BooksController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1, string? search = null)
     {
-        var books = _context.Books
+        const int pageSize = 20;
+        IQueryable<Book> q = _context.Books.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            q = q.Where(b => EF.Functions.Like(b.Title!, pattern)
+                || b.Authors.Any(a => EF.Functions.Like(a.AuthorName!, pattern)));
+        }
+
+        var total = await q.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+
+        var items = await q
             .Include(b => b.Language)
-            .Include(b => b.Publisher);
-        return View(await books.ToListAsync());
+            .Include(b => b.Publisher)
+            .Include(b => b.Authors)
+            .OrderBy(b => b.Title)
+            .ThenBy(b => b.BookId)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .AsSplitQuery()
+            .ToListAsync();
+
+        ViewBag.Search = search;
+        return View(new PagedResult<Book>(items, page, pageSize, total));
     }
 
     public async Task<IActionResult> Details(int? id)
@@ -32,9 +56,14 @@ public class BooksController : Controller
         }
 
         var book = await _context.Books
+            .AsNoTrackingWithIdentityResolution()
             .Include(b => b.Language)
             .Include(b => b.Publisher)
+            .Include(b => b.Authors)
+                .ThenInclude(a => a.Books)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(m => m.BookId == id);
+
         if (book is null)
         {
             return NotFound();
@@ -43,25 +72,25 @@ public class BooksController : Controller
         return View(book);
     }
 
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId");
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId");
+        await PopulateDropDownsAsync();
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("BookId,Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book)
+    public async Task<IActionResult> Create([Bind("Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book)
     {
         if (ModelState.IsValid)
         {
             _context.Add(book);
             await _context.SaveChangesAsync();
+            TempData["Success"] = $"Dodano książkę „{book.Title}”.";
             return RedirectToAction(nameof(Index));
         }
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId", book.LanguageId);
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId", book.PublisherId);
+
+        await PopulateDropDownsAsync(book.LanguageId, book.PublisherId);
         return View(book);
     }
 
@@ -77,8 +106,8 @@ public class BooksController : Controller
         {
             return NotFound();
         }
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId", book.LanguageId);
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId", book.PublisherId);
+
+        await PopulateDropDownsAsync(book.LanguageId, book.PublisherId);
         return View(book);
     }
 
@@ -106,10 +135,11 @@ public class BooksController : Controller
                 }
                 throw;
             }
+            TempData["Success"] = $"Zaktualizowano książkę „{book.Title}”.";
             return RedirectToAction(nameof(Index));
         }
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId", book.LanguageId);
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId", book.PublisherId);
+
+        await PopulateDropDownsAsync(book.LanguageId, book.PublisherId);
         return View(book);
     }
 
@@ -121,8 +151,10 @@ public class BooksController : Controller
         }
 
         var book = await _context.Books
+            .AsNoTracking()
             .Include(b => b.Language)
             .Include(b => b.Publisher)
+            .Include(b => b.Authors)
             .FirstOrDefaultAsync(m => m.BookId == id);
         if (book is null)
         {
@@ -136,13 +168,43 @@ public class BooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var book = await _context.Books.FindAsync(id);
-        if (book is not null)
+        var book = await _context.Books
+            .Include(b => b.Authors)
+            .FirstOrDefaultAsync(b => b.BookId == id);
+        if (book is null)
         {
-            _context.Books.Remove(book);
+            return NotFound();
         }
 
-        await _context.SaveChangesAsync();
+        book.Authors.Clear();
+        _context.Books.Remove(book);
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = $"Nie można usunąć książki „{book.Title}” – występuje w zamówieniach.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        TempData["Success"] = $"Usunięto książkę „{book.Title}”.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task PopulateDropDownsAsync(int? languageId = null, int? publisherId = null)
+    {
+        var languages = await _context.BookLanguages
+            .AsNoTracking()
+            .OrderBy(l => l.LanguageName)
+            .ToListAsync();
+        var publishers = await _context.Publishers
+            .AsNoTracking()
+            .OrderBy(p => p.PublisherName)
+            .ToListAsync();
+
+        ViewData["LanguageId"] = new SelectList(languages, "LanguageId", "LanguageName", languageId);
+        ViewData["PublisherId"] = new SelectList(publishers, "PublisherId", "PublisherName", publisherId);
     }
 }

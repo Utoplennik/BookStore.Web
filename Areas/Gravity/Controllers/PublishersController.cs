@@ -122,11 +122,23 @@ public class PublishersController : Controller
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var publisher = await _context.Publishers.FindAsync(id);
-        if (publisher is not null)
+        if (publisher is null)
         {
-            _context.Publishers.Remove(publisher);
+            return NotFound();
+        }
+
+        _context.Publishers.Remove(publisher);
+        try
+        {
             await _context.SaveChangesAsync();
         }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = $"Nie można usunąć wydawcy „{publisher.PublisherName}” – ma przypisane książki.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        TempData["Success"] = $"Usunięto wydawcę „{publisher.PublisherName}”.";
         return RedirectToAction(nameof(Index));
     }
 }

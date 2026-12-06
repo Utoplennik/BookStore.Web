@@ -1,40 +1,51 @@
-@model IEnumerable<Book>
+@model PagedResult<Book>
 @{
-    ViewData["Title"] = "Books";
+    ViewData["Title"] = "Książki (Gravity)";
 }
 
-<h2>Books</h2>
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
-<table class="table">
+<h2>Książki (Gravity)</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj książkę</a>
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Szukaj po tytule lub autorze..." />
+        <button class="btn btn-outline-secondary">Szukaj</button>
+    </form>
+</div>
+
+<p class="text-muted">Znaleziono: @Model.TotalCount</p>
+
+<table class="table table-striped">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.Title)</th>
-            <th>@Html.DisplayNameFor(model => model.Isbn13)</th>
-            <th>@Html.DisplayNameFor(model => model.NumPages)</th>
-            <th>@Html.DisplayNameFor(model => model.PublicationDate)</th>
-            <th>@Html.DisplayNameFor(model => model.Language)</th>
-            <th>@Html.DisplayNameFor(model => model.Publisher)</th>
-            <th></th>
+            <th>Tytuł</th>
+            <th>Autorzy</th>
+            <th>ISBN-13</th>
+            <th>Język</th>
+            <th>Wydawca</th>
+            <th>Strony</th>
+            <th>Data wydania</th>
+            <th>Akcje</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var item in Model.Items)
         {
             <tr>
-                <td>@item.Title</td>
+                <td><a asp-action="Details" asp-route-id="@item.BookId">@item.Title</a></td>
+                <td>@string.Join(", ", item.Authors.Select(a => a.AuthorName))</td>
                 <td>@item.Isbn13</td>
+                <td>@item.Language?.LanguageName</td>
+                <td>@item.Publisher?.PublisherName</td>
                 <td>@item.NumPages</td>
-                <td>@item.PublicationDate</td>
-                <td>@item.Language?.LanguageId</td>
-                <td>@item.Publisher?.PublisherId</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.BookId">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.BookId">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.BookId">Delete</a>
+                <td>@item.PublicationDate?.ToString("yyyy-MM-dd")</td>
+                <td class="text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.BookId" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                    <a asp-action="Delete" asp-route-id="@item.BookId" class="btn btn-sm btn-outline-danger">Usuń</a>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, (string?)ViewBag.Search)" />
