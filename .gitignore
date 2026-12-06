@@ -3,6 +3,7 @@ obj/
 .vs/
 *.user
 *.db
+!App_Data/gravity.db
 *.db-shm
 *.db-wal
 publish/
