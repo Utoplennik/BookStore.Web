@@ -16,12 +16,6 @@ public class BookController : Controller
         return StatusCode(code);
     }
 
-    public IActionResult Details(int id)
-    {
-        ViewBag.Id = id;
-        return View();
-    }
-
     public IActionResult Echo([FromQuery] string name = "nieznajomy", [FromQuery] int count = 1)
     {
         return Content(string.Join("\n", Enumerable.Repeat($"Cześć, {name}!", Math.Clamp(count, 1, 20))));
@@ -48,5 +42,16 @@ public class BookController : Controller
             sb.AppendLine($"{h.Key}: {h.Value}");
         }
         return Content(sb.ToString(), "text/plain; charset=utf-8");
+    }
+
+    public IActionResult Index()
+    {
+        return View(BookStoreMemory.Books);
+    }
+
+    public IActionResult Details(int id)
+    {
+        var book = BookStoreMemory.Books.FirstOrDefault(b => b.Id == id);
+        return book is null ? NotFound() : View(book);
     }
 }
